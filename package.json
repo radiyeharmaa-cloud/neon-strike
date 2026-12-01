@@ -1,0 +1,9 @@
+{
+  "name": "neon-strike-server",
+  "version": "1.0.0",
+  "description": "Neon Strike 4D — accounts, cloud save, leaderboard, bans, reports and a connection relay",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}
