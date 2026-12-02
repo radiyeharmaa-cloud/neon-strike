@@ -4729,8 +4729,18 @@ async function cloudPush(force){
       saveS();
     }else if(r.s===409&&r.j.save){
       const acct=S.acct;acct.rev=r.j.rev|0;
-      toast('☁ وُجد تقدّم أحدث لحسابك على جهاز آخر — جارٍ التحديث',[{t:'حسنًا'}],4000);
-      const own=S.owner;nsKeepNew(r.j.save,acct);S.name=r.j.save.name||S.name;S.owner=own;saveS();setTimeout(nsReload,900);
+      const sv=r.j.save,ss=sv.stats||{},ls=S.stats||{};
+      const srvNewer=((ss.matches|0)>(ls.matches|0))||((ss.matches|0)===(ls.matches|0)&&(sv.xp|0)>(S.xp|0));
+      let recent=0;try{const L=JSON.parse(sessionStorage.getItem('ns_rl')||'[]').filter(t=>Date.now()-t<120000);recent=L.length;}catch(e){}
+      if(srvNewer&&recent<1){
+        toast('☁ وُجد تقدّم أحدث لحسابك على جهاز آخر — جارٍ التحديث',[{t:'حسنًا'}],4000);
+        try{sessionStorage.setItem('ns_rl',JSON.stringify([Date.now()]));}catch(e){}
+        const own=S.owner;nsKeepNew(sv,acct);S.name=sv.name||S.name;S.owner=own;saveS();setTimeout(nsReload,900);
+      }else{
+        /* تقدّمنا الحالي أحدث أو مساوٍ (مثلًا تبويب ثانٍ لنفس الحساب): نتبنّى رقم النسخة ونعيد الحفظ بدون إعادة تحميل */
+        saveS();P.last='';setTimeout(()=>{cloudPush(true);},1500);
+        try{if(!NSV.tabWarn){NSV.tabWarn=1;toast('⚠ حسابك مفتوح في أكثر من تبويب أو جهاز — أغلق الباقي',[{t:'حسنًا'}],6000);}}catch(e){}
+      }
     }else if(r.s===401){
       S.acct=null;saveS();toast('انتهت جلستك — سجّل الدخول من جديد',[{t:'حسنًا'}],6000);setTimeout(nsReload,1500);
     }else if(r.s===403&&r.j.banned){nsvBanned(r.j.err);}
